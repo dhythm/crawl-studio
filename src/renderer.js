@@ -77,12 +77,10 @@ class Cinema{
   const elapsed=Math.max(0,t-m.endStart);
   const pan=o.planet?smooth(0,5.24,elapsed):0;
   const opacity=smooth(.37,1.23,t)*(1-smooth(m.lead-1.32,m.lead-.42,t));
-  const beacon=opacity*(.81+.19*Math.cos(t*2.4));
-  const top=Math.max(-398,-Math.max(106,Math.min(362,m.introLines.length*48+62)));
   gl.disable(gl.BLEND);gl.useProgram(a.program);
-  gl.uniform1f(a.t,t);gl.uniform1f(a.brightness,o.stars/100);gl.uniform1f(a.alpha,alpha);
-  gl.uniform1f(a.opening,opening);gl.uniform1f(a.punch,punch);gl.uniform1f(a.pan,pan);
-  gl.uniform1f(a.hasPlanet,o.planet?1:0);gl.uniform1f(a.elapsed,elapsed);gl.uniform1f(a.beacon,beacon);gl.uniform1f(a.lead,top);
+  gl.uniform1f(a.t,t);gl.uniform1f(a.brightness,o.stars/100);gl.uniform1f(a.alpha,alpha*(1-opening));
+  gl.uniform1f(a.punch,punch);gl.uniform1f(a.pan,pan);
+  gl.uniform1f(a.hasPlanet,o.planet?1:0);gl.uniform1f(a.elapsed,elapsed);
   gl.drawArrays(gl.TRIANGLES,0,3);
   if(alpha<=0)return;
   gl.enable(gl.BLEND);gl.useProgram(b.program);gl.uniform1f(b.height,this.canvas.height);
@@ -94,8 +92,7 @@ class Cinema{
   };
   if(m.lead&&opacity>.0001){
    const pic=this.get('i'+JSON.stringify(m.introLines),()=>introLayer(m.introLines));
-   const k=.978+.029*limit(t/m.lead);
-   draw(pic,960,548,pic.w*k,pic.h*k,opacity);
+   draw(pic,960,540,pic.w,pic.h,opacity);
   }
   if(m.ident&&tau>=0&&tau<m.ident+1.19){
    const pic=this.get('l'+o.color+JSON.stringify(m.logoLines),()=>titleLayer(m.logoLines,o.color));
@@ -111,7 +108,7 @@ class Cinema{
     const z=now-line.index;
     const hh=.953*line.scale;
     if(z<-.5*hh||z>.5*hh+((1080-m.horizon)/(m.fadeEnd-m.horizon)-1)/m.k)continue;
-    const key=JSON.stringify([o.color,line.type,line.text,line.fontSize,line.wide,line.align]);
+    const key=JSON.stringify([o.color,line.type,line.text,line.fontSize,line.width,line.wide,line.align]);
     const pic=this.get(key,()=>bodyLayer(line,o.color));
     draw(pic,960,0,pic.w,hh,1,z);
    }

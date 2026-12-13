@@ -62,7 +62,7 @@ function bodyLayer(row,color){
  const font=JP(f,body?835:900);
  c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';
  const {cs,ws,w:total}=advance(c,row.text,font);
- if(body)ws.forEach((v,i)=>{if(/^[。、，．」』】）]$/.test(cs[i]))ws[i]=v*(i==cs.length-1?.65:.79)});
+ if(body)ws.forEach((v,i)=>{ws[i]=v*bodyAdvance(cs[i],i===cs.length-1)});
  const typographicWidth=ws.reduce((v,x)=>v+x,0);
  let tracking=body?.026*f:chapter?.17*f:.092*f;
  const intervals=Math.max(0,cs.length-1);
@@ -71,9 +71,13 @@ function bodyLayer(row,color){
  const allowable=Math.max(0,row.width-typographicWidth);
  tracking=Math.min(tracking,allowable/Math.max(1,intervals));
  let extra=row.wide&&gapCount?(allowable-tracking*intervals)/gapCount:0;
- if(extra>f*.55)extra=0;
+ extra=Math.min(extra,f*(cs.some(s=>/\s/.test(s))?.36:.17));
  const drawn=typographicWidth+intervals*tracking+gapCount*extra;
- let x=row.align==='center'?(w-drawn)*.5:pad;
+ // Slight horizontal compression keeps the font height and line spacing constant.
+ const squeeze=Math.min(1,row.width/Math.max(1,drawn));
+ c.translate(row.align==='center'?(w-drawn*squeeze)*.5:pad,0);
+ c.scale(squeeze,1);
+ let x=0;
  let met=c.measureText('国星');
  const baseline=h/2+(met.actualBoundingBoxAscent-met.actualBoundingBoxDescent)/2;
  const gradient=c.createLinearGradient(0,h*.14,0,h*.86);
@@ -88,16 +92,21 @@ function bodyLayer(row,color){
 }
 function introLayer(lines){
  const scale=Math.min(1,690/(Math.max(1,lines.length)*98));
- const f=61*scale,dy=96*scale;
+ const f=72*scale,dy=97*scale,tracking=f*.018;
  const layer=master(1776,dy*lines.length+84),c=layer.ctx;
- const font=JP(f,530);c.textBaseline='alphabetic';
- c.fillStyle='#98dafa';c.shadowColor='#399ed996';c.shadowBlur=22;
- for(let i=0;i<lines.length;i++){
-  let {cs,ws,w}=advance(c,lines[i],font,f*.055);
-  let x=(layer.w-w)*.5+(/[。、]$/.test(lines[i])?f*.22:0);
+ const font=JP(f,580);c.textBaseline='alphabetic';
+ c.fillStyle='#3983e6';c.shadowColor='#135ad8a6';c.shadowBlur=15;
+ const rows=lines.map(line=>advance(c,line,font,tracking));
+ const column=Math.max(...rows.map(({w},i)=>w-(/[。、]$/.test(lines[i])?f*.44:0)));
+ const fit=Math.min(1,1570/column);
+ c.translate(layer.w/2,layer.h/2);c.scale(fit,fit);c.translate(-layer.w/2,-layer.h/2);
+ const left=(layer.w-column)*.5;
+ for(let i=0;i<rows.length;i++){
+  const {cs,ws}=rows[i];
+  let x=left;
   let m=c.measureText('星');
   let y=layer.h/2+(i-(lines.length-1)*.5)*dy+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)*.5;
-  for(let j=0;j<cs.length;j++){c.fillText(cs[j],x,y);x+=ws[j]+f*.055}
+  for(let j=0;j<cs.length;j++){c.fillText(cs[j],x,y);x+=ws[j]+tracking}
  }
  return layer;
 }

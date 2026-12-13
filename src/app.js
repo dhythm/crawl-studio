@@ -24,7 +24,11 @@ const KEY='crawl.studio.ja.v1';
 let cfg={...TEMPLATE},recalled=false,remind=false;
 try{
  const prev=localStorage.getItem(KEY);
- if(prev){cfg=fromObject(JSON.parse(prev));recalled=true;if(cfg.music==='file'){cfg.music='off';remind=true}}
+ if(prev){
+  const draft=JSON.parse(prev);
+  if(!draft.flow&&draft.align==='justify')draft.align=TEMPLATE.align;
+  cfg=fromObject(draft);recalled=true;if(cfg.music==='file'){cfg.music='off';remind=true}
+ }
 }catch{}
 let toastId;
 function say(text,delay=3700){
@@ -45,7 +49,7 @@ function updateRange(key){
  $(key+'Val').textContent=ranges[key](v)
 }
 function toggles(){
- for(const k of ['music','align','color','res','fps']){
+ for(const k of ['music','align','flow','color','res','fps']){
   let val=k==='res'?cfg.resolution:cfg[k];
   for(const el of domAll('[data-'+k+']')){
    el.setAttribute('aria-pressed',String(val)===el.dataset[k]?'true':'false');
@@ -70,7 +74,8 @@ function updateInfo(){
  const {w,h,fps}=quality(m);
  $('formatValue').textContent=w+' × '+h+'　'+fps+' fps';$('duration').textContent=clock(m.duration,true);
  $('time').max=m.duration;
- $('count').textContent=letters(cfg.story.replace(/\n/g,'')).length+'文字';
+ $('count').textContent=letters(cfg.story.replace(/\n/g,'')).length+'文字・映像 '+m.bodyLines+'行';
+ $('flowHint').textContent=cfg.flow==='pack'?'途中の改行をつなぎ、空行で段落を分けます。':'入力した改行を残し、長い行だけ折り返します。';
  $('bigCount').textContent=$('count').textContent+'　全体 '+clock(m.duration,true);
  $('showExport').disabled=!film||m.empty||painting;
  $('format').disabled=!film||m.empty||painting;$('blank').hidden=!m.empty;
@@ -306,11 +311,11 @@ for(let key in ranges){
 for(const k of ['color','planet']){
  $(k).oninput=()=>{pause();flushEditor();cfg[k]=k==='planet'?$(k).checked:$(k).value;rebuild(k)}
 }
-for(const k of ['color','align'])for(const el of domAll('[data-'+k+']')){
+for(const k of ['color','align','flow'])for(const el of domAll('[data-'+k+']')){
  el.onclick=()=>{pause();flushEditor();cfg[k]=el.dataset[k];rebuild(k)}
 }
 $('resetStyle').onclick=()=>{
- pause();flushEditor();for(let k of ['color','align','speed','tilt','size','stars','planet'])cfg[k]=TEMPLATE[k];rebuild('size');say('演出を初期値に戻しました。')
+ pause();flushEditor();for(let k of ['color','align','flow','speed','tilt','size','stars','planet'])cfg[k]=TEMPLATE[k];rebuild('size');say('演出を初期値に戻しました。')
 };
 function music(key){
  flushEditor();const was=playing||starting,t=liveTime();pause();cfg.music=key;

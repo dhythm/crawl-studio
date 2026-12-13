@@ -103,14 +103,18 @@
     <textarea id="logo" rows="1" spellcheck="false" autocomplete="off" placeholder="作品名を入力" title="改行して複数行にできます"></textarea></div>
    <div class="pair">
     <div class="group"><label for="episode">章番号</label><input id="episode" type="text" spellcheck="false" autocomplete="off" placeholder="第一章"></div>
-    <div class="group"><label for="title">章タイトル</label><input id="title" type="text" spellcheck="false" autocomplete="off" placeholder="章の題名"></div>
+    <div class="group"><label for="title">章タイトル</label><textarea id="title" rows="1" spellcheck="false" autocomplete="off" placeholder="章の題名" title="改行して複数行にできます"></textarea></div>
    </div>
    <div class="group bodybox">
     <div class="labelrow"><label for="story">本文</label>
      <div><span id="count" class="secondary"></span><button class="icon-button mini" title="本文を広く編集" aria-label="本文を広く編集" id="expandStory"><i data-ico="open"></i></button></div>
     </div>
     <textarea id="story" spellcheck="false" placeholder="星空に流したい文章を入力してください。"></textarea>
-    <p class="hint">長い行は自動で折り返します。空行で段落を分けられます。</p>
+    <div class="segmented flow" role="group" aria-label="本文の折り返し">
+     <button data-flow="pack">自動で詰める</button>
+     <button data-flow="manual">改行を優先</button>
+    </div>
+    <p class="hint" id="flowHint"></p>
    </div>
    <div class="editor-foot"><button class="secondary-action" id="reset"><i data-ico="reset"></i>見本に戻す</button><button class="secondary-action" id="clearText">原稿をクリア</button></div>
   </section>
@@ -168,7 +172,8 @@
  <div class="dialog-heading"><h2 id="helpHead">Crawl Studio の使い方</h2><button class="icon-button" data-close aria-label="閉じる"><i data-ico="x"></i></button></div>
  <div class="copy">
   <h3>原稿を変える</h3>
-  <p>各欄を直接編集します。本文をクリックすると、その行が読める位置に移動します。空欄の部分は映像から省かれます。メインタイトルは改行できます。半角英大文字と数字には専用のロゴ書体を使えます。</p>
+  <p>冒頭のメッセージと本文は左揃え、メインタイトルと章タイトルは改行しても各行が中央に揃います。本文の配置は「演出」で変更できます。本文をクリックすると、その行が読める位置に移動します。空欄の部分は映像から省かれます。半角英大文字と数字には専用のロゴ書体を使えます。</p>
+  <p>本文の「自動で詰める」は、空行までをひとつの段落として組み直します。入力した改行で行を分けたいときは「改行を優先」を選んでください。どちらも原稿自体は変わりません。</p>
   <h3>映像を確認する</h3>
   <p>開いた直後の画面は見本の静止画です。再生ボタンで冒頭から始まります。下のサムネイルで場面を選ぶと代表カットが表示され、再生するとその場面の先頭から始まります。</p>
   <p>入力欄の外では、スペースで再生と一時停止、左右の矢印で5秒ずつ移動、Fで全画面、Mで消音できます。</p>

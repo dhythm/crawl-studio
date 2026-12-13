@@ -126,7 +126,8 @@ input[type=text]:hover,textarea:hover{border-color:#515462}
 input[type=text]:focus,textarea:focus{outline:0;border-color:#d8ae52;box-shadow:0 0 0 2px rgba(255,208,92,.095)}
 input::placeholder,textarea::placeholder{color:#7c7f8a}
 #intro{height:74px}
-#logo{letter-spacing:.055em;font-weight:530;min-height:42px;height:42px;max-height:108px;line-height:22px;padding:9px 13px;field-sizing:content;height:auto}
+#logo,#title{text-align:center;min-height:42px;max-height:108px;line-height:22px;padding:9px 13px;field-sizing:content;height:auto}
+#logo{letter-spacing:.055em;font-weight:530}
 .pair{display:grid;grid-template-columns:31% minmax(0,1fr);gap:14px}
 .bodybox{display:flex;flex:1 0 auto;min-height:225px}
 #story{flex:1;min-height:165px;font-size:14px;line-height:clamp(21px,2.48vh,26px);letter-spacing:.01em}
@@ -142,6 +143,8 @@ input::placeholder,textarea::placeholder{color:#7c7f8a}
 .labelrow output{color:var(--accent);font-weight:550;font-size:13px}
 .segmented{display:flex;gap:4px;padding:4px;border-radius:8px;border:1px solid var(--edge);background:#101117}
 .segmented button{flex:1;border:1px solid transparent;height:33px;font-size:13px;font-weight:500;border-radius:5px;padding:0 7px;color:#b6bac7}
+.segmented.flow{padding:3px;flex-shrink:0}
+.flow button{height:28px;font-size:12.5px}
 .segmented .ico{width:17px;height:17px}
 .segmented button[aria-pressed=true]{background:#3a3222;color:var(--accent);border-color:#786137}
 .swatches{display:flex;align-items:center;gap:clamp(10px,1vw,16px)}
@@ -202,7 +205,7 @@ h3{font-size:14px;color:#fdfdff;margin:19px 0 6px}
  :root{--top:62px;--unit:14px;--fieldpad:22px}
  .tabs{height:52px}.pane{padding-top:16px;padding-bottom:12px}
  .group{gap:6px}.bodybox{min-height:200px}#story{font-size:13.5px;min-height:135px}#intro{height:67px;line-height:1.65;padding-top:8px}
- input[type=text]{height:38px}#logo{padding-block:7px;min-height:38px}
+ input[type=text]{height:38px}#logo,#title{padding-block:7px;min-height:38px}
  .desk{--player:76px;--topline:52px;--thumb:86px;--bottom:21px;--rowgap:15px}
  .round{width:40px;height:40px}.transport{padding-top:4px}
  .settings{gap:18px}.settings .group{gap:8px}
@@ -358,14 +361,18 @@ details{margin-top:14px}summary{font-size:12px;color:var(--sub);cursor:pointer}p
     <textarea id="logo" rows="1" spellcheck="false" autocomplete="off" placeholder="作品名を入力" title="改行して複数行にできます"></textarea></div>
    <div class="pair">
     <div class="group"><label for="episode">章番号</label><input id="episode" type="text" spellcheck="false" autocomplete="off" placeholder="第一章"></div>
-    <div class="group"><label for="title">章タイトル</label><input id="title" type="text" spellcheck="false" autocomplete="off" placeholder="章の題名"></div>
+    <div class="group"><label for="title">章タイトル</label><textarea id="title" rows="1" spellcheck="false" autocomplete="off" placeholder="章の題名" title="改行して複数行にできます"></textarea></div>
    </div>
    <div class="group bodybox">
     <div class="labelrow"><label for="story">本文</label>
      <div><span id="count" class="secondary"></span><button class="icon-button mini" title="本文を広く編集" aria-label="本文を広く編集" id="expandStory"><i data-ico="open"></i></button></div>
     </div>
     <textarea id="story" spellcheck="false" placeholder="星空に流したい文章を入力してください。"></textarea>
-    <p class="hint">長い行は自動で折り返します。空行で段落を分けられます。</p>
+    <div class="segmented flow" role="group" aria-label="本文の折り返し">
+     <button data-flow="pack">自動で詰める</button>
+     <button data-flow="manual">改行を優先</button>
+    </div>
+    <p class="hint" id="flowHint"></p>
    </div>
    <div class="editor-foot"><button class="secondary-action" id="reset"><i data-ico="reset"></i>見本に戻す</button><button class="secondary-action" id="clearText">原稿をクリア</button></div>
   </section>
@@ -423,7 +430,8 @@ details{margin-top:14px}summary{font-size:12px;color:var(--sub);cursor:pointer}p
  <div class="dialog-heading"><h2 id="helpHead">Crawl Studio の使い方</h2><button class="icon-button" data-close aria-label="閉じる"><i data-ico="x"></i></button></div>
  <div class="copy">
   <h3>原稿を変える</h3>
-  <p>各欄を直接編集します。本文をクリックすると、その行が読める位置に移動します。空欄の部分は映像から省かれます。メインタイトルは改行できます。半角英大文字と数字には専用のロゴ書体を使えます。</p>
+  <p>冒頭のメッセージと本文は左揃え、メインタイトルと章タイトルは改行しても各行が中央に揃います。本文の配置は「演出」で変更できます。本文をクリックすると、その行が読める位置に移動します。空欄の部分は映像から省かれます。半角英大文字と数字には専用のロゴ書体を使えます。</p>
+  <p>本文の「自動で詰める」は、空行までをひとつの段落として組み直します。入力した改行で行を分けたいときは「改行を優先」を選んでください。どちらも原稿自体は変わりません。</p>
   <h3>映像を確認する</h3>
   <p>開いた直後の画面は見本の静止画です。再生ボタンで冒頭から始まります。下のサムネイルで場面を選ぶと代表カットが表示され、再生するとその場面の先頭から始まります。</p>
   <p>入力欄の外では、スペースで再生と一時停止、左右の矢印で5秒ずつ移動、Fで全画面、Mで消音できます。</p>
@@ -573,7 +581,7 @@ const TEMPLATE = Object.freeze({
  intro:'百年前に消えた艦隊から、\n一通の手紙が届いた。',
  logo:'ASTRAVIA', episode:'第一章', title:'星を渡る手紙',
  story:'銀河の辺境で、七つの星が孤立した。\n評議会が敷いた封鎖線を越えた船は、\n一隻も故郷へ帰ることはなかった。\n\n今、封鎖線に挑むのは小さな郵便船。\n若き船長リオが頼りにしていたのは、\n古い手紙に記された座標だけだった。\n\n船が星図にない宙域に入った途端、\n闇の中で十万隻の艦が灯をともし、\n船内にどこか懐かしい声が響いた。\n\n「お帰りなさい、提督」',
- speed:1, size:100, tilt:60, color:'#ffd344', align:'justify',
+ speed:1, size:100, tilt:60, color:'#ffd344', align:'left', flow:'pack',
  stars:100, planet:true, music:'score', volume:78, resolution:1080, fps:60
 });
 const textKeys=['intro','logo','episode','title','story'];
@@ -584,7 +592,7 @@ function fromObject(input){
    if(textKeys.includes(k)){
     const str=v.replace(/\r\n?/g,'\n');
     if(str.length>lengths[k])throw Error('原稿が入力欄の上限を超えています。');
-    d[k]=['episode','title'].includes(k)?str.replace(/\n/g,' '):str;
+    d[k]=k==='episode'?str.replace(/\n/g,' '):str;
    }else if(typeof v==='number'){if(Number.isFinite(v))d[k]=v}
    else d[k]=v;
   }
@@ -592,7 +600,8 @@ function fromObject(input){
  d.size=limit(d.size,76,125);d.speed=limit(d.speed,.5,2);d.tilt=limit(d.tilt,42,72);d.stars=limit(d.stars,30,155);d.volume=limit(d.volume,0,100);
  if(![720,1080,2160].includes(d.resolution))d.resolution=1080;
  if(![24,30,60].includes(d.fps))d.fps=60;
- if(!['left','center','justify'].includes(d.align))d.align='justify';
+ if(!['left','center','justify'].includes(d.align))d.align=TEMPLATE.align;
+ if(!['pack','manual'].includes(d.flow))d.flow=TEMPLATE.flow;
  if(!/^#[0-9a-f]{6}$/i.test(d.color))d.color=TEMPLATE.color;
  if(!['off','score','file'].includes(d.music))d.music='score';
  return d
@@ -611,11 +620,14 @@ const closing=/^[）、。。，．？！：；‥…！？.,!?:;」】』］〉
 const opening=/^[（「『【〔［｛〈《〖(\[{‘“]/u;
 const latin=/^[a-zA-Z0-9_À-ž'’]/u;
 const dots=/^[…‥―—]/u;
-function balance(str,max){
+const bodyAdvance=(c,last)=>/^[。、，．」』】）]$/.test(c)?(last?.65:.79):1;
+function balance(str,max,pack=false){
  const cs=letters(str.trim()),n=cs.length;
  if(!n)return [];
- let sums=[0];for(const c of cs)sums.push(sums[sums.length-1]+unitWidth(c));
- if(sums[n]<=max+.02)return [cs.join('')];
+ let sums=[0];for(const c of cs)sums.push(sums[sums.length-1]+unitWidth(c)*(pack?bodyAdvance(c,false):1));
+ const ceiling=pack?max*1.065:max+.02;
+ // A short paragraph can use up to 10% horizontal compression to avoid an extra line.
+ if(sums[n]<=(pack?max/.9:ceiling))return [cs.join('')];
  // Minimise ragged edges, keep paired marks, use forced word breaks only for very long words.
  const bounds=new Set();let offsets=[0];
  if(wordSegmenter){
@@ -627,20 +639,25 @@ function balance(str,max){
  for(let i=n-1;i>=0;i--){
   for(let j=i+1;j<=n;j++){
    let width=sums[j]-sums[i];
-   if(width>max+.02 && j-i>1)break;
+   if(width>ceiling && j-i>1)break;
+   if(pack&&/^\s$/u.test(cs[j-1]))width-=unitWidth(cs[j-1]);
    let c=cs[j-1],d=cs[j]||'',last=j===n;
    let penalty=0;
    if(!last){
     if(opening.test(c)||closing.test(d))penalty+=8000;
-    if(latin.test(c)&&latin.test(d))penalty+=190;
-    else if(wordSegmenter&&!bounds.has(offsets[j]))penalty+=23;
-    if(/^[ァ-ヿー]$/u.test(c)&&/^[ァ-ヿー]$/u.test(d))penalty+=22;
+    if(latin.test(c)&&latin.test(d))penalty+=pack?1500:190;
+    else if(wordSegmenter&&!bounds.has(offsets[j]))penalty+=pack?4:23;
+    if(/^[ァ-ヿー]$/u.test(c)&&/^[ァ-ヿー]$/u.test(d))penalty+=pack?10:22;
     if(dots.test(c)&&dots.test(d))penalty+=800;
     if(/^[。！？、.,!?:：）」』 ]$/u.test(c))penalty-=5;
     if(/^[をがはとにへでものなてしだ]$/u.test(d))penalty+=4;
     if(/^\s$/u.test(d))penalty+=45;
    }
-   const cost=costs[j]+Math.pow(max-width,2)*(last?.62:1)+penalty+16;
+   // Fill the measure, leaving the last line ragged. Avoid stranding one or two glyphs.
+   const slack=max-width;
+   const packedFit=(last?(width<2.6?26:0):slack*slack*2)+Math.max(0,-slack)**2*9;
+   const fit=pack?packedFit:slack*slack*(last?.62:1);
+   const cost=costs[j]+fit+penalty+16;
    if(cost<costs[i]){costs[i]=cost;next[i]=j}
   }
  }
@@ -648,10 +665,30 @@ function balance(str,max){
  for(let i=0;i<n;){let j=next[i]||i+1;let s=cs.slice(i,j).join('').trim();if(s)lines.push(s);i=j}
  return lines
 }
+// Keep indices into the unmodified manuscript so click-to-preview follows reflow.
+function paragraphs(story,pack){
+ const blocks=[];
+ let source=0,block=null,blanks=0;
+ for(const raw of story.split('\n')){
+  const part=raw.trim();
+  if(!part){block=null;blanks++;source+=raw.length+1;continue}
+  if(!pack||!block){
+   block={text:'',positions:[],blanks:blocks.length?blanks:0};
+   blocks.push(block);blanks=0;
+  }else if(/[a-zA-Z0-9À-ž.,;:!?”'"]$/u.test(block.text)&&/^[a-zA-Z0-9À-ž“'"]/u.test(part)){
+   block.text+=' ';block.positions.push(source-1);
+  }
+  const start=source+raw.indexOf(part);
+  block.text+=part;
+  for(let i=0;i<part.length;i++)block.positions.push(start+i);
+  source+=raw.length+1;
+ }
+ return blocks;
+}
 function model(input){
  const cfg=fromObject(input),intro=cfg.intro.trim(),logo=cfg.logo.trim();
  const lead=intro?Math.max(5,1.7+em(intro.replace(/\n/g,''))*.154,intro.split('\n').filter(s=>s.trim()).length*1.1):0;
- const introLines=intro?intro.split('\n').flatMap(line=>balance(line,23)):[];
+ const introLines=intro?intro.split('\n').flatMap(line=>balance(line,21,true)):[];
  const logoLines=logo?logo.split('\n').flatMap(line=>balance(line,/^[A-Z0-9 .:!+\/-]+$/.test(line)?10.8:14)):[];
  const ident=logo?Math.max(5.4,logoLines.length*1.75):0;
  const cStart=lead+ident;
@@ -663,9 +700,9 @@ function model(input){
  let index=0;
  const add=(text,type,offset,s0,justify=false,align='center')=>{
   const widthLimit=type==='body'?width:1510;
-  const fontSize=Math.min(s0,widthLimit/Math.max(1,em(text)+.05));
+  const fontSize=type==='body'?s0:Math.min(s0,widthLimit/Math.max(1,em(text)+.05));
   const span=em(text)*fontSize;
-  const wide=justify&&span>widthLimit*.68&&!/^[「『“]/.test(text);
+  const wide=justify&&span>widthLimit*.68;
   const row={text,type,index,scale:fontSize/88,fontSize,width:widthLimit,span,wide,align,offset};
   lines.push(row);index+=row.scale*(type==='heading'?1.12:type==='chapter'?1.34:1);
  };
@@ -673,23 +710,29 @@ function model(input){
   for(const s of balance(cfg.episode.trim(),15))add(s,'chapter',-1,84);
  }
  if(cfg.title.trim()){
-  for(const s of balance(cfg.title.trim(),12))add(s,'heading',-1,142);
+  for(const line of cfg.title.trim().split('\n')){
+   for(const s of balance(line,12))add(s,'heading',-1,142);
+  }
   index+=.20;
  }else if(lines.length)index+=.46;
- let firstBody=index,bodyLines=0,offset=cfg.story.search(/\S/);
- for(let line of cfg.story.trim().split('\n')){
-  if(!line.trim()){if(bodyLines)index+=.63*scaleFont;offset+=line.length+1;continue}
-  const group=balance(line,width/size);
+ const firstBody=index,pack=cfg.flow==='pack';
+ let bodyLines=0;
+ for(const {text,positions,blanks} of paragraphs(cfg.story,pack)){
+  index+=blanks*.63*scaleFont;
+  const group=balance(text,width/size,pack);
   let start=0;
   group.forEach((s,i)=>{
-   const at=line.indexOf(s,start);
-   const standalone=/^[「『“].+[」』”]$/u.test(s);
-   const aligned=cfg.align==='justify'?((standalone||em(s)*size<=width*.68)?'center':'left'):cfg.align;
-   add(s,'body',offset+Math.max(0,at),size,cfg.align==='justify'&&!standalone&&
-    (i<group.length-1||em(s)*size>width*.69),aligned);
+   const at=text.indexOf(s,start);
+   const fill=cfg.align==='justify'||(pack&&cfg.align==='left'&&i<group.length-1);
+   add(s,'body',positions[at],size,fill,cfg.align==='center'?'center':'left');
    bodyLines++;start=at+s.length;
   });
-  offset+=line.length+1;
+ }
+ // Keep the column centered even when the entire manuscript consists of short lines.
+ if(cfg.align==='left'&&bodyLines){
+  const rows=lines.filter(row=>row.type==='body');
+  const column=rows.some(row=>row.wide)?width:Math.min(width,Math.max(...rows.map(row=>row.span+(letters(row.text).length-1)*row.fontSize*.026)));
+  for(const row of rows)row.width=column;
  }
  const minIndex=lines.length?lines[0].scale*.45:0;
  const lastIndex=lines.at(-1)?.index||0;
@@ -779,7 +822,7 @@ function bodyLayer(row,color){
  const font=JP(f,body?835:900);
  c.textAlign='left';c.textBaseline='alphabetic';c.lineJoin='round';
  const {cs,ws,w:total}=advance(c,row.text,font);
- if(body)ws.forEach((v,i)=>{if(/^[。、，．」』】）]$/.test(cs[i]))ws[i]=v*(i==cs.length-1?.65:.79)});
+ if(body)ws.forEach((v,i)=>{ws[i]=v*bodyAdvance(cs[i],i===cs.length-1)});
  const typographicWidth=ws.reduce((v,x)=>v+x,0);
  let tracking=body?.026*f:chapter?.17*f:.092*f;
  const intervals=Math.max(0,cs.length-1);
@@ -788,9 +831,13 @@ function bodyLayer(row,color){
  const allowable=Math.max(0,row.width-typographicWidth);
  tracking=Math.min(tracking,allowable/Math.max(1,intervals));
  let extra=row.wide&&gapCount?(allowable-tracking*intervals)/gapCount:0;
- if(extra>f*.55)extra=0;
+ extra=Math.min(extra,f*(cs.some(s=>/\s/.test(s))?.36:.17));
  const drawn=typographicWidth+intervals*tracking+gapCount*extra;
- let x=row.align==='center'?(w-drawn)*.5:pad;
+ // Slight horizontal compression keeps the font height and line spacing constant.
+ const squeeze=Math.min(1,row.width/Math.max(1,drawn));
+ c.translate(row.align==='center'?(w-drawn*squeeze)*.5:pad,0);
+ c.scale(squeeze,1);
+ let x=0;
  let met=c.measureText('国星');
  const baseline=h/2+(met.actualBoundingBoxAscent-met.actualBoundingBoxDescent)/2;
  const gradient=c.createLinearGradient(0,h*.14,0,h*.86);
@@ -805,16 +852,21 @@ function bodyLayer(row,color){
 }
 function introLayer(lines){
  const scale=Math.min(1,690/(Math.max(1,lines.length)*98));
- const f=61*scale,dy=96*scale;
+ const f=72*scale,dy=97*scale,tracking=f*.018;
  const layer=master(1776,dy*lines.length+84),c=layer.ctx;
- const font=JP(f,530);c.textBaseline='alphabetic';
- c.fillStyle='#98dafa';c.shadowColor='#399ed996';c.shadowBlur=22;
- for(let i=0;i<lines.length;i++){
-  let {cs,ws,w}=advance(c,lines[i],font,f*.055);
-  let x=(layer.w-w)*.5+(/[。、]$/.test(lines[i])?f*.22:0);
+ const font=JP(f,580);c.textBaseline='alphabetic';
+ c.fillStyle='#3983e6';c.shadowColor='#135ad8a6';c.shadowBlur=15;
+ const rows=lines.map(line=>advance(c,line,font,tracking));
+ const column=Math.max(...rows.map(({w},i)=>w-(/[。、]$/.test(lines[i])?f*.44:0)));
+ const fit=Math.min(1,1570/column);
+ c.translate(layer.w/2,layer.h/2);c.scale(fit,fit);c.translate(-layer.w/2,-layer.h/2);
+ const left=(layer.w-column)*.5;
+ for(let i=0;i<rows.length;i++){
+  const {cs,ws}=rows[i];
+  let x=left;
   let m=c.measureText('星');
   let y=layer.h/2+(i-(lines.length-1)*.5)*dy+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)*.5;
-  for(let j=0;j<cs.length;j++){c.fillText(cs[j],x,y);x+=ws[j]+f*.055}
+  for(let j=0;j<cs.length;j++){c.fillText(cs[j],x,y);x+=ws[j]+tracking}
  }
  return layer;
 }
@@ -883,19 +935,12 @@ precision highp float;
 in vec2 uv;
 out vec4 color;
 uniform sampler2D stars,planetTex;
-uniform float t,alpha,opening,punch,brightness,pan,elapsed,hasPlanet,beacon,lead;
+uniform float t,alpha,punch,brightness,pan,elapsed,hasPlanet;
 float sat(float a){return clamp(a,0.,1.);}
 float sq(float v){return v*v;}
 float hash(vec2 a){
  vec3 p=fract(a.xyx*.1031);
  p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);
-}
-vec3 sparkle(vec2 p,vec3 tint,float s){
- float d=length(p)/s;
- float x=abs(p.x)/s,y=abs(p.y)/s;
- float i=2.65*exp(-.073*d*d)+.44*exp(-.083*d)+.16*exp(-.018*d)+.06*exp(-.004*d);
- i+=.72*exp(-y*.55-x*.013)+.19*exp(-y*.16-x*.0045)+.63*exp(-x*.96-y*.043);
- return tint*i;
 }
 vec3 sun(vec2 p,float intensity){
  float d=length(p),x=abs(p.x),y=abs(p.y);
@@ -999,22 +1044,12 @@ void main(){
  // Pitch down from deep space to the glowing limb.
  vec2 coord=vec2(1024.,580.)+f*(.99-.012*pan-.026*punch)+vec2(drift+8.*sin(t*.021),pan*632.+23.*sin(t*.016));
  vec3 sky=texture(stars,coord/vec2(2048.,1792.)).rgb;
- float night=smoothstep(0.,1.15,t);
  sky*=brightness*(1.11-.17*depth*depth);
- sky*=1.-opening*(.91-.075*night);
- sky+=opening*vec3(.004,.023,.063)*exp(-sq(depth*1.89));
  if(punch>.001){
    vec2 ray=f*.000019*punch;
    vec3 streak=vec3(0.);
    for(int i=0;i<10;i++)streak+=texture(stars,coord/vec2(2048.,1792.)+ray*float(i)).rgb;
    sky+=streak*vec3(.26,.27,.31)*punch+vec3(.35,.22,.08)*exp(-depth*2.6)*punch;
- }
- if(beacon>0.){
-   vec2 b=f-vec2(0.,lead);
-   sky+=sparkle(b,vec3(.38,.73,1.),.72)*beacon;
-   float rr=length(b*vec2(1.,2.95));
-   float ripple=max(0.,1.-abs(rr-mod(t*38.,100.))*.9)*(1.-mod(t*38.,100.)/100.);
-   sky+=vec3(.26,.63,1.)*.28*ripple*beacon;
  }
  if(pan>0. && hasPlanet>.5){
    sky=satellite(sky,p-vec2(338.+elapsed*1.2,1225.-pan*970.-elapsed*2.6),90.,normalize(vec3(.83,.31,-.41)));
@@ -1137,12 +1172,10 @@ class Cinema{
   const elapsed=Math.max(0,t-m.endStart);
   const pan=o.planet?smooth(0,5.24,elapsed):0;
   const opacity=smooth(.37,1.23,t)*(1-smooth(m.lead-1.32,m.lead-.42,t));
-  const beacon=opacity*(.81+.19*Math.cos(t*2.4));
-  const top=Math.max(-398,-Math.max(106,Math.min(362,m.introLines.length*48+62)));
   gl.disable(gl.BLEND);gl.useProgram(a.program);
-  gl.uniform1f(a.t,t);gl.uniform1f(a.brightness,o.stars/100);gl.uniform1f(a.alpha,alpha);
-  gl.uniform1f(a.opening,opening);gl.uniform1f(a.punch,punch);gl.uniform1f(a.pan,pan);
-  gl.uniform1f(a.hasPlanet,o.planet?1:0);gl.uniform1f(a.elapsed,elapsed);gl.uniform1f(a.beacon,beacon);gl.uniform1f(a.lead,top);
+  gl.uniform1f(a.t,t);gl.uniform1f(a.brightness,o.stars/100);gl.uniform1f(a.alpha,alpha*(1-opening));
+  gl.uniform1f(a.punch,punch);gl.uniform1f(a.pan,pan);
+  gl.uniform1f(a.hasPlanet,o.planet?1:0);gl.uniform1f(a.elapsed,elapsed);
   gl.drawArrays(gl.TRIANGLES,0,3);
   if(alpha<=0)return;
   gl.enable(gl.BLEND);gl.useProgram(b.program);gl.uniform1f(b.height,this.canvas.height);
@@ -1154,8 +1187,7 @@ class Cinema{
   };
   if(m.lead&&opacity>.0001){
    const pic=this.get('i'+JSON.stringify(m.introLines),()=>introLayer(m.introLines));
-   const k=.978+.029*limit(t/m.lead);
-   draw(pic,960,548,pic.w*k,pic.h*k,opacity);
+   draw(pic,960,540,pic.w,pic.h,opacity);
   }
   if(m.ident&&tau>=0&&tau<m.ident+1.19){
    const pic=this.get('l'+o.color+JSON.stringify(m.logoLines),()=>titleLayer(m.logoLines,o.color));
@@ -1171,7 +1203,7 @@ class Cinema{
     const z=now-line.index;
     const hh=.953*line.scale;
     if(z<-.5*hh||z>.5*hh+((1080-m.horizon)/(m.fadeEnd-m.horizon)-1)/m.k)continue;
-    const key=JSON.stringify([o.color,line.type,line.text,line.fontSize,line.wide,line.align]);
+    const key=JSON.stringify([o.color,line.type,line.text,line.fontSize,line.width,line.wide,line.align]);
     const pic=this.get(key,()=>bodyLayer(line,o.color));
     draw(pic,960,0,pic.w,hh,1,z);
    }
@@ -1594,7 +1626,11 @@ const KEY='crawl.studio.ja.v1';
 let cfg={...TEMPLATE},recalled=false,remind=false;
 try{
  const prev=localStorage.getItem(KEY);
- if(prev){cfg=fromObject(JSON.parse(prev));recalled=true;if(cfg.music==='file'){cfg.music='off';remind=true}}
+ if(prev){
+  const draft=JSON.parse(prev);
+  if(!draft.flow&&draft.align==='justify')draft.align=TEMPLATE.align;
+  cfg=fromObject(draft);recalled=true;if(cfg.music==='file'){cfg.music='off';remind=true}
+ }
 }catch{}
 let toastId;
 function say(text,delay=3700){
@@ -1615,7 +1651,7 @@ function updateRange(key){
  $(key+'Val').textContent=ranges[key](v)
 }
 function toggles(){
- for(const k of ['music','align','color','res','fps']){
+ for(const k of ['music','align','flow','color','res','fps']){
   let val=k==='res'?cfg.resolution:cfg[k];
   for(const el of domAll('[data-'+k+']')){
    el.setAttribute('aria-pressed',String(val)===el.dataset[k]?'true':'false');
@@ -1640,7 +1676,8 @@ function updateInfo(){
  const {w,h,fps}=quality(m);
  $('formatValue').textContent=w+' × '+h+'　'+fps+' fps';$('duration').textContent=clock(m.duration,true);
  $('time').max=m.duration;
- $('count').textContent=letters(cfg.story.replace(/\n/g,'')).length+'文字';
+ $('count').textContent=letters(cfg.story.replace(/\n/g,'')).length+'文字・映像 '+m.bodyLines+'行';
+ $('flowHint').textContent=cfg.flow==='pack'?'途中の改行をつなぎ、空行で段落を分けます。':'入力した改行を残し、長い行だけ折り返します。';
  $('bigCount').textContent=$('count').textContent+'　全体 '+clock(m.duration,true);
  $('showExport').disabled=!film||m.empty||painting;
  $('format').disabled=!film||m.empty||painting;$('blank').hidden=!m.empty;
@@ -1876,11 +1913,11 @@ for(let key in ranges){
 for(const k of ['color','planet']){
  $(k).oninput=()=>{pause();flushEditor();cfg[k]=k==='planet'?$(k).checked:$(k).value;rebuild(k)}
 }
-for(const k of ['color','align'])for(const el of domAll('[data-'+k+']')){
+for(const k of ['color','align','flow'])for(const el of domAll('[data-'+k+']')){
  el.onclick=()=>{pause();flushEditor();cfg[k]=el.dataset[k];rebuild(k)}
 }
 $('resetStyle').onclick=()=>{
- pause();flushEditor();for(let k of ['color','align','speed','tilt','size','stars','planet'])cfg[k]=TEMPLATE[k];rebuild('size');say('演出を初期値に戻しました。')
+ pause();flushEditor();for(let k of ['color','align','flow','speed','tilt','size','stars','planet'])cfg[k]=TEMPLATE[k];rebuild('size');say('演出を初期値に戻しました。')
 };
 function music(key){
  flushEditor();const was=playing||starting,t=liveTime();pause();cfg.music=key;

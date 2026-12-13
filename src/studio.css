@@ -117,7 +117,8 @@ input[type=text]:hover,textarea:hover{border-color:#515462}
 input[type=text]:focus,textarea:focus{outline:0;border-color:#d8ae52;box-shadow:0 0 0 2px rgba(255,208,92,.095)}
 input::placeholder,textarea::placeholder{color:#7c7f8a}
 #intro{height:74px}
-#logo{letter-spacing:.055em;font-weight:530;min-height:42px;height:42px;max-height:108px;line-height:22px;padding:9px 13px;field-sizing:content;height:auto}
+#logo,#title{text-align:center;min-height:42px;max-height:108px;line-height:22px;padding:9px 13px;field-sizing:content;height:auto}
+#logo{letter-spacing:.055em;font-weight:530}
 .pair{display:grid;grid-template-columns:31% minmax(0,1fr);gap:14px}
 .bodybox{display:flex;flex:1 0 auto;min-height:225px}
 #story{flex:1;min-height:165px;font-size:14px;line-height:clamp(21px,2.48vh,26px);letter-spacing:.01em}
@@ -133,6 +134,8 @@ input::placeholder,textarea::placeholder{color:#7c7f8a}
 .labelrow output{color:var(--accent);font-weight:550;font-size:13px}
 .segmented{display:flex;gap:4px;padding:4px;border-radius:8px;border:1px solid var(--edge);background:#101117}
 .segmented button{flex:1;border:1px solid transparent;height:33px;font-size:13px;font-weight:500;border-radius:5px;padding:0 7px;color:#b6bac7}
+.segmented.flow{padding:3px;flex-shrink:0}
+.flow button{height:28px;font-size:12.5px}
 .segmented .ico{width:17px;height:17px}
 .segmented button[aria-pressed=true]{background:#3a3222;color:var(--accent);border-color:#786137}
 .swatches{display:flex;align-items:center;gap:clamp(10px,1vw,16px)}
@@ -193,7 +196,7 @@ h3{font-size:14px;color:#fdfdff;margin:19px 0 6px}
  :root{--top:62px;--unit:14px;--fieldpad:22px}
  .tabs{height:52px}.pane{padding-top:16px;padding-bottom:12px}
  .group{gap:6px}.bodybox{min-height:200px}#story{font-size:13.5px;min-height:135px}#intro{height:67px;line-height:1.65;padding-top:8px}
- input[type=text]{height:38px}#logo{padding-block:7px;min-height:38px}
+ input[type=text]{height:38px}#logo,#title{padding-block:7px;min-height:38px}
  .desk{--player:76px;--topline:52px;--thumb:86px;--bottom:21px;--rowgap:15px}
  .round{width:40px;height:40px}.transport{padding-top:4px}
  .settings{gap:18px}.settings .group{gap:8px}

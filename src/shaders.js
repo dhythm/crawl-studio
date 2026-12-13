@@ -9,19 +9,12 @@ precision highp float;
 in vec2 uv;
 out vec4 color;
 uniform sampler2D stars,planetTex;
-uniform float t,alpha,opening,punch,brightness,pan,elapsed,hasPlanet,beacon,lead;
+uniform float t,alpha,punch,brightness,pan,elapsed,hasPlanet;
 float sat(float a){return clamp(a,0.,1.);}
 float sq(float v){return v*v;}
 float hash(vec2 a){
  vec3 p=fract(a.xyx*.1031);
  p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);
-}
-vec3 sparkle(vec2 p,vec3 tint,float s){
- float d=length(p)/s;
- float x=abs(p.x)/s,y=abs(p.y)/s;
- float i=2.65*exp(-.073*d*d)+.44*exp(-.083*d)+.16*exp(-.018*d)+.06*exp(-.004*d);
- i+=.72*exp(-y*.55-x*.013)+.19*exp(-y*.16-x*.0045)+.63*exp(-x*.96-y*.043);
- return tint*i;
 }
 vec3 sun(vec2 p,float intensity){
  float d=length(p),x=abs(p.x),y=abs(p.y);
@@ -125,22 +118,12 @@ void main(){
  // Pitch down from deep space to the glowing limb.
  vec2 coord=vec2(1024.,580.)+f*(.99-.012*pan-.026*punch)+vec2(drift+8.*sin(t*.021),pan*632.+23.*sin(t*.016));
  vec3 sky=texture(stars,coord/vec2(2048.,1792.)).rgb;
- float night=smoothstep(0.,1.15,t);
  sky*=brightness*(1.11-.17*depth*depth);
- sky*=1.-opening*(.91-.075*night);
- sky+=opening*vec3(.004,.023,.063)*exp(-sq(depth*1.89));
  if(punch>.001){
    vec2 ray=f*.000019*punch;
    vec3 streak=vec3(0.);
    for(int i=0;i<10;i++)streak+=texture(stars,coord/vec2(2048.,1792.)+ray*float(i)).rgb;
    sky+=streak*vec3(.26,.27,.31)*punch+vec3(.35,.22,.08)*exp(-depth*2.6)*punch;
- }
- if(beacon>0.){
-   vec2 b=f-vec2(0.,lead);
-   sky+=sparkle(b,vec3(.38,.73,1.),.72)*beacon;
-   float rr=length(b*vec2(1.,2.95));
-   float ripple=max(0.,1.-abs(rr-mod(t*38.,100.))*.9)*(1.-mod(t*38.,100.)/100.);
-   sky+=vec3(.26,.63,1.)*.28*ripple*beacon;
  }
  if(pan>0. && hasPlanet>.5){
    sky=satellite(sky,p-vec2(338.+elapsed*1.2,1225.-pan*970.-elapsed*2.6),90.,normalize(vec3(.83,.31,-.41)));

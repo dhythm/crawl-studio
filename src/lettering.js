@@ -133,7 +133,7 @@ function titleLayer(lines,color){
  const maxW=Math.max(1,...list.map(x=>x.w));
  const totalH=list.reduce((a,b)=>a+b.h+28,0)-28;
  const scale=Math.min(1740/maxW,610/totalH,3.45);
- let y=(layer.h-totalH*scale-81)/2;
+ let y=(layer.h-totalH*scale)/2;
  c.lineJoin='round';
  for(const line of list){
   c.save();c.translate((layer.w-line.w*scale)/2,y);
@@ -153,13 +153,5 @@ function titleLayer(lines,color){
   }
   c.restore();y+=(line.h+28)*scale;
  }
- // A four-point beacon and split tapered rules are carried through the opening and the final sunrise.
- c.save();c.translate(layer.w*.5,y-28*scale+66);
- c.fillStyle=tint(color,1.05,26);c.shadowColor=tint(color,1,0,.45);c.shadowBlur=26;
- let d=Math.min(maxW*scale*.38,576);
- c.beginPath();c.moveTo(0,-36);c.lineTo(7,-7);c.lineTo(44,0);c.lineTo(7,7);c.lineTo(0,36);c.lineTo(-7,7);c.lineTo(-44,0);c.lineTo(-7,-7);c.closePath();c.fill();
- for(let i of [-1,1]){
-  c.beginPath();c.moveTo(i*54,-2.8);c.lineTo(i*d,0);c.lineTo(i*54,2.8);c.closePath();c.fill()
- }
- c.restore();return layer;
+ return layer;
 }
